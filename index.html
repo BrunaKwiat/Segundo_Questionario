@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz de Arquitetura de Computadores</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#14213d;--mut:#5b6678;--line:#d5dbe5;--acc:#0f766e;--accbg:#d9f2ee;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--amb:#b45309;--fig:#eef3f8;--figstroke:#14213d;--figfill:#c9d9ec;--figfill2:#f6d9a8;--figfill3:#cdeedd;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141f;--card:#17202f;--ink:#e6ebf4;--mut:#9aa6ba;--line:#2a3649;--acc:#4fd1c0;--accbg:#12332f;--ok:#4ade80;--okbg:#10301d;--bad:#f87171;--badbg:#3a1618;--amb:#f2b36a;--fig:#101a29;--figstroke:#cfd8e6;--figfill:#24405f;--figfill2:#5b4120;--figfill3:#1d4a37;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141f;--card:#17202f;--ink:#e6ebf4;--mut:#9aa6ba;--line:#2a3649;--acc:#4fd1c0;--accbg:#12332f;--ok:#4ade80;--okbg:#10301d;--bad:#f87171;--badbg:#3a1618;--amb:#f2b36a;--fig:#101a29;--figstroke:#cfd8e6;--figfill:#24405f;--figfill2:#5b4120;--figfill3:#1d4a37;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:8px 0 10px;letter-spacing:-.02em}
+h2{font-size:1.25rem;line-height:1.3;margin:0 0 14px}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.topics{display:grid;gap:10px;margin-top:14px}
+button{font:inherit;cursor:pointer;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.topic{text-align:left;padding:14px 16px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);display:flex;gap:12px;align-items:center}
+.topic:hover{border-color:var(--acc)}
+.topic b{display:block}.topic span.n{font-size:.88rem;color:var(--mut)}
+.topic.all{background:var(--accbg);border-color:var(--acc)}
+.ico{font-size:1.6rem;width:34px;text-align:center}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:.9rem;color:var(--mut)}
+.fig{background:var(--fig);border:1px solid var(--line);border-radius:10px;padding:8px;margin:0 0 16px;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:420px}
+.fig figcaption{font-size:.82rem;color:var(--mut);padding:4px 6px 0}
+svg text{fill:var(--figstroke);font-family:inherit}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{padding:12px 14px;border-radius:10px;margin:6px 0 14px;background:var(--accbg);border-left:4px solid var(--acc)}
+.fb.bad{background:var(--badbg);border-color:var(--bad)}.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.primary{background:var(--acc);color:#fff;border:0;padding:12px 22px;font-weight:600}
+:root[data-theme="dark"] .primary{color:#06201c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .primary{color:#06201c}}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);padding:11px 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.score{font-size:3rem;font-weight:700;line-height:1;color:var(--acc)}
+.tb{display:grid;grid-template-columns:1fr 60px;gap:8px;align-items:center;font-size:.95rem}
+.rev{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-size:.95rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ---------- Figuras (SVG embutido) ---------- */
+const S='stroke="var(--figstroke)" stroke-width="1.5"';
+const FIG={
+hier:`<svg viewBox="0 0 560 300" role="img" aria-label="Pirâmide da hierarquia de memória"><g ${S}>
+<polygon points="280,10 340,60 220,60" fill="var(--figfill2)"/><polygon points="220,60 340,60 380,110 180,110" fill="var(--figfill2)"/>
+<polygon points="180,110 380,110 420,160 140,160" fill="var(--figfill)"/><polygon points="140,160 420,160 460,210 100,210" fill="var(--figfill)"/>
+<polygon points="100,210 460,210 500,260 60,260" fill="var(--figfill3)"/></g>
+<g font-size="13" text-anchor="middle"><text x="280" y="50">Registradores</text><text x="280" y="90">Cache L1</text><text x="280" y="138">Cache L2 / L3</text><text x="280" y="188">Memória principal (RAM)</text><text x="280" y="238">SSD / HD</text></g>
+<g font-size="12"><text x="450" y="40">▲ mais rápida</text><text x="450" y="58">▲ mais cara</text><text x="450" y="76">▲ menor capacidade</text><text x="14" y="285">▼ mais lenta, barata e com maior capacidade</text></g></svg>`,
+vn:`<svg viewBox="0 0 560 280" role="img" aria-label="Diagrama da arquitetura de Von Neumann"><g ${S} fill="var(--figfill)">
+<rect x="20" y="20" width="270" height="170" rx="10" fill="var(--figfill2)"/><rect x="40" y="55" width="110" height="50" rx="6"/><rect x="160" y="55" width="110" height="50" rx="6"/><rect x="40" y="125" width="230" height="45" rx="6"/>
+<rect x="340" y="20" width="200" height="90" rx="10" fill="var(--figfill3)"/><rect x="340" y="140" width="200" height="50" rx="10"/>
+<rect x="20" y="225" width="520" height="34" rx="6" fill="var(--figfill)"/></g>
+<g font-size="13" text-anchor="middle"><text x="155" y="40" font-weight="700">CPU</text><text x="95" y="85">Unidade de</text><text x="95" y="100">Controle</text><text x="215" y="85">ULA</text><text x="155" y="152">Registradores (PC, IR, ACC)</text>
+<text x="440" y="45" font-weight="700">Memória única</text><text x="440" y="68">Instruções + Dados</text><text x="440" y="88">(mesmos endereços)</text><text x="440" y="170">Entrada / Saída</text><text x="280" y="247">Barramento (dados, endereços e controle)</text></g>
+<g ${S} fill="none"><path d="M155 190V225M440 110V225M440 190V225"/></g></svg>`,
+rc:`<svg viewBox="0 0 560 250" role="img" aria-label="Comparação RISC e CISC"><g ${S}>
+<rect x="15" y="15" width="255" height="220" rx="10" fill="var(--figfill3)"/><rect x="290" y="15" width="255" height="220" rx="10" fill="var(--figfill2)"/></g>
+<g font-size="13"><text x="30" y="40" font-weight="700" font-size="16">RISC</text><text x="30" y="68">LOAD  R1, A</text><text x="30" y="88">LOAD  R2, B</text><text x="30" y="108">ADD   R3, R1, R2</text><text x="30" y="128">STORE C, R3</text>
+<text x="30" y="160">• instruções simples, tamanho fixo</text><text x="30" y="180">• geralmente 1 ciclo por instrução</text><text x="30" y="200">• muitos registradores, pipeline fácil</text><text x="30" y="220">• ex.: ARM, RISC-V, MIPS</text>
+<text x="305" y="40" font-weight="700" font-size="16">CISC</text><text x="305" y="68">ADD C, A, B</text><text x="305" y="88">(uma instrução acessa a</text><text x="305" y="108">memória e soma)</text>
+<text x="305" y="160">• instruções complexas, tamanho variável</text><text x="305" y="180">• vários ciclos por instrução</text><text x="305" y="200">• programas menores, hardware complexo</text><text x="305" y="220">• ex.: x86 (Intel/AMD)</text></g></svg>`,
+mem:`<svg viewBox="0 0 560 190" role="img" aria-label="Tipos de memória e volatilidade"><g ${S}>
+<rect x="15" y="20" width="250" height="150" rx="10" fill="var(--figfill2)"/><rect x="295" y="20" width="250" height="150" rx="10" fill="var(--figfill3)"/></g>
+<g font-size="13"><text x="30" y="45" font-weight="700" font-size="15">Voláteis (perdem dados sem energia)</text><text x="30" y="75">• Registradores</text><text x="30" y="97">• Cache (SRAM)</text><text x="30" y="119">• Memória principal (DRAM)</text>
+<text x="310" y="45" font-weight="700" font-size="15">Não voláteis (mantêm os dados)</text><text x="310" y="75">• ROM / BIOS (firmware)</text><text x="310" y="97">• SSD (memória flash)</text><text x="310" y="119">• HD (magnético) e discos ópticos</text></g></svg>`
+};
+const CAP={hier:"Figura 1: hierarquia de memória.",vn:"Figura 2: modelo de Von Neumann.",rc:"Figura 3: RISC × CISC.",mem:"Figura 4: memórias voláteis e não voláteis."};
+
+/* ---------- Banco de questões ---------- */
+const TOPICS=[
+{id:"mem",nome:"Memórias de computadores",ico:"💾",fig:"mem",q:[
+["Qual memória perde seu conteúdo quando o computador é desligado?",["RAM","ROM","SSD","HD"],0,"A RAM é volátil: precisa de energia para manter os dados. ROM, SSD e HD são não voláteis.","mem"],
+["Qual a principal função da memória cache?",["Armazenar arquivos permanentemente","Reduzir o tempo de acesso da CPU aos dados mais usados","Substituir a placa de vídeo","Guardar a BIOS"],1,"A cache guarda cópias de dados e instruções muito usados, perto da CPU, evitando acessos lentos à RAM."],
+["A BIOS/firmware de um computador geralmente fica armazenada em:",["Cache L1","Registradores","ROM (memória não volátil)","DRAM"],2,"O firmware precisa existir antes do sistema operacional carregar e deve sobreviver ao desligamento, por isso fica em memória não volátil."],
+["A memória cache é tipicamente construída com qual tecnologia?",["DRAM","SRAM","Flash NAND","Fita magnética"],1,"SRAM é mais rápida e cara que DRAM, por isso é usada em cache. A RAM principal usa DRAM."],
+["Qual dessas memórias é a mais rápida e está dentro da CPU?",["Registradores","SSD","RAM","HD"],0,"Registradores têm acesso quase instantâneo, mas existem poucos."]]},
+{id:"hier",nome:"Hierarquia de memórias",ico:"🔺",fig:"hier",q:[
+["Na hierarquia de memória, ao descer do topo para a base (registradores → disco), o que normalmente acontece?",["Velocidade e custo por byte aumentam","Capacidade aumenta e velocidade diminui","Capacidade diminui e velocidade aumenta","Tudo se mantém igual"],1,"Quanto mais distante da CPU, maior a capacidade, menor o custo por byte e mais lento o acesso.","hier"],
+["Qual a ordem correta, da mais rápida para a mais lenta?",["RAM, cache, registradores, SSD","Registradores, cache, RAM, SSD","Cache, registradores, SSD, RAM","SSD, RAM, cache, registradores"],1,"Registradores > cache > RAM > armazenamento secundário (SSD/HD).","hier"],
+["O que é um “cache hit”?",["Quando o dado procurado está na cache","Quando a cache falha por defeito","Quando o dado precisa ser buscado na RAM","Quando a cache é limpa"],0,"Hit = dado encontrado na cache. Quando não está, ocorre um cache miss e o dado vem de um nível inferior."],
+["Qual princípio explica por que a cache funciona bem?",["Princípio da incerteza","Princípio da localidade (temporal e espacial)","Lei de Ohm","Princípio da exclusão"],1,"Programas tendem a reutilizar dados recentes (localidade temporal) e acessar endereços vizinhos (localidade espacial)."],
+["Por que não se usa apenas memória rápida (como registradores) em todo o computador?",["Porque ela não existe comercialmente","Porque é cara e de baixa capacidade","Porque é mais lenta que o HD","Porque não funciona com o processador"],1,"A hierarquia equilibra custo, capacidade e desempenho: pouca memória rápida e muita memória barata e lenta."]]},
+{id:"rc",nome:"RISC × CISC",ico:"⚙️",fig:"rc",q:[
+["Qual característica é típica da arquitetura RISC?",["Instruções complexas de tamanho variável","Instruções simples, geralmente de tamanho fixo","Poucos registradores","Foco em programas menores a qualquer custo"],1,"RISC usa um conjunto reduzido de instruções simples, facilitando o pipeline.","rc"],
+["Qual destas arquiteturas é um exemplo de CISC?",["ARM","MIPS","x86","RISC-V"],2,"x86 (Intel e AMD) é o exemplo clássico de CISC. ARM, MIPS e RISC-V são RISC.","rc"],
+["Em uma arquitetura RISC, para somar dois valores da memória normalmente é preciso:",["Uma única instrução ADD com operandos na memória","Carregar os valores em registradores (LOAD), somar e depois gravar (STORE)","Usar apenas a cache","Reiniciar o processador"],1,"Arquiteturas RISC seguem o modelo load/store: só LOAD e STORE acessam a memória.","rc"],
+["Uma vantagem comum do CISC é:",["Programas em geral ocupam menos memória","Hardware mais simples","Todas as instruções levam 1 ciclo","Não precisa de decodificador"],0,"Como uma instrução faz mais trabalho, o código costuma ser mais compacto, ao custo de hardware mais complexo."],
+["Por que processadores RISC costumam ser eficientes em energia (como em celulares)?",["Porque têm hardware mais simples e instruções previsíveis","Porque usam mais cache que CISC","Porque não usam registradores","Porque rodam só programas pequenos"],0,"Instruções simples e regulares permitem circuitos mais simples e com menor consumo, algo vital em dispositivos móveis."]]},
+{id:"vn",nome:"Arquitetura de Von Neumann",ico:"🏛️",fig:"vn",q:[
+["Qual é a ideia central da arquitetura de Von Neumann?",["Instruções e dados ficam em memórias separadas","Instruções e dados compartilham a mesma memória","O computador não possui CPU","Só existem operações de entrada e saída"],1,"No modelo de Von Neumann, programa e dados ficam armazenados na mesma memória (programa armazenado).","vn"],
+["Quais são os componentes básicos do modelo de Von Neumann?",["CPU, memória e dispositivos de entrada/saída","Só CPU e disco","Só memória e teclado","GPU, monitor e fonte"],0,"CPU (UC + ULA + registradores), memória e E/S, ligados por barramentos.","vn"],
+["O que é o “gargalo de Von Neumann”?",["A CPU esquentar demais","O limite de velocidade imposto por usar um único caminho entre CPU e memória","A falta de energia","O tamanho do monitor"],1,"Como dados e instruções disputam o mesmo barramento, a transferência CPU-memória limita o desempenho."],
+["Qual componente da CPU executa operações aritméticas e lógicas?",["Unidade de Controle","Barramento","ULA (Unidade Lógica e Aritmética)","Memória ROM"],2,"A ULA realiza somas, subtrações, comparações e operações lógicas. A UC coordena o fluxo.","vn"],
+["Qual registrador guarda o endereço da próxima instrução a ser buscada?",["IR (registrador de instrução)","PC (contador de programa)","ACC (acumulador)","MAR da cache"],1,"O PC (Program Counter) aponta para a próxima instrução. Já o IR guarda a instrução atual."]]}
+];
+
+/* ---------- Estado e utilitários ---------- */
+const $=s=>document.querySelector(s),app=$("#app");
+let st={};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function home(){
+ app.innerHTML=`<h1>Quiz de Arquitetura de Computadores</h1>
+ <p class="mut">Sistemas de Informação · 2º período. Responda, veja a explicação de cada questão e confira seu resultado por tema.</p>
+ <div class="card"><label for="nome">Seu nome</label><input id="nome" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" value="${esc(st.nome||"")}">
+ <div class="topics">
+ <button class="topic all" data-t="all"><span class="ico">🎯</span><span><b>Todos os temas</b><span class="n">${TOPICS.reduce((a,t)=>a+t.q.length,0)} questões misturadas</span></span></button>
+ ${TOPICS.map(t=>`<button class="topic" data-t="${t.id}"><span class="ico">${t.ico}</span><span><b>${t.nome}</b><span class="n">${t.q.length} questões</span></span></button>`).join("")}
+ </div></div>`;
+ app.querySelectorAll(".topic").forEach(b=>b.onclick=()=>start(b.dataset.t));
+}
+function start(t){
+ st.nome=($("#nome")?.value||st.nome||"").trim();
+ const src=t==="all"?TOPICS:TOPICS.filter(x=>x.id===t);
+ let qs=[];src.forEach(tp=>tp.q.forEach(q=>qs.push({tema:tp.id,nome:tp.nome,fig:q[4]||null,p:q[0],o:shuffle(q[1].map((x,i)=>({x,c:i===q[2]}))),e:q[3]})));
+ st.qs=t==="all"?shuffle(qs):qs;st.i=0;st.res=[];st.sel=t;
+ show();
+}
+function show(){
+ const q=st.qs[st.i],n=st.qs.length;
+ app.innerHTML=`<div class="meta"><span>${esc(q.nome)}</span><span>Questão ${st.i+1} de ${n}</span></div>
+ <div class="bar"><i style="width:${st.i/n*100}%"></i></div>
+ <div class="card"><h2>${esc(q.p)}</h2>
+ ${q.fig?`<figure class="fig" style="margin-inline:0">${FIG[q.fig]}<figcaption>${CAP[q.fig]}</figcaption></figure>`:""}
+ <div id="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.x)}</button>`).join("")}</div>
+ <div id="fb"></div></div>`;
+ app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function answer(i){
+ const q=st.qs[st.i],ok=q.o[i].c;
+ st.res.push({q,ok,esc:q.o[i].x});
+ app.querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;if(q.o[k].c)b.classList.add("ok");else if(k===i)b.classList.add("bad")});
+ const last=st.i===st.qs.length-1;
+ $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"Correto!":"Não foi dessa vez."}</b> ${esc(q.e)}</div>
+ <button class="primary" id="nx">${last?"Ver resultado":"Próxima questão"}</button>`;
+ $("#nx").onclick=()=>{if(last)result();else{st.i++;show();scrollTo(0,0)}};
+ $("#nx").focus();
+}
+function result(){
+ const n=st.res.length,acertos=st.res.filter(r=>r.ok).length,pct=Math.round(acertos/n*100);
+ const por={};st.res.forEach(r=>{const o=por[r.q.nome]||(por[r.q.nome]={a:0,t:0});o.t++;if(r.ok)o.a++});
+ const erros=st.res.filter(r=>!r.ok);
+ const msg=pct>=80?"Excelente domínio do conteúdo!":pct>=60?"Bom resultado. Reveja os pontos abaixo.":"Vale revisar o conteúdo e tentar de novo.";
+ app.innerHTML=`<h1>Resultado${st.nome?`, ${esc(st.nome)}`:""}</h1>
+ <div class="card"><div class="score">${acertos}/${n}</div><p style="margin-top:8px"><b>${pct}% de acertos.</b> ${msg}</p>
+ ${Object.entries(por).map(([k,v])=>`<div class="tb"><span>${esc(k)}</span><b>${v.a}/${v.t}</b></div><div class="bar" style="margin:4px 0 12px"><i style="width:${v.a/v.t*100}%"></i></div>`).join("")}
+ </div>
+ ${erros.length?`<div class="card"><h2>Para revisar</h2>${erros.map(r=>`<div class="rev"><b>${esc(r.q.p)}</b><br><span style="color:var(--bad)">Sua resposta: ${esc(r.esc)}</span><br><span style="color:var(--ok)">Correta: ${esc(r.q.o.find(o=>o.c).x)}</span><br><span class="mut">${esc(r.q.e)}</span></div>`).join("")}</div>`:`<div class="card">Você acertou tudo!</div>`}
+ <div class="row"><button class="primary" id="again">Refazer este quiz</button><button class="ghost" id="home">Escolher outro tema</button></div>`;
+ $("#again").onclick=()=>start(st.sel);$("#home").onclick=home;scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
